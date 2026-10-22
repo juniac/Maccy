@@ -31,9 +31,8 @@ class PasteBoardPopup {
     initEventsMonitor()
   }
 
-  deinit {
-    deinitEventsMonitor()
-  }
+  // No deinit: AppState holds this instance for the app lifetime, and
+  // Swift 6.4 forbids touching MainActor-isolated state from deinit.
 
   private func initEventsMonitor() {
     guard eventsMonitor == nil else { return }
@@ -42,12 +41,6 @@ class PasteBoardPopup {
       matching: [.flagsChanged, .keyDown],
       handler: handleEvent
     )
-  }
-
-  private func deinitEventsMonitor() {
-    guard let eventsMonitor else { return }
-
-    NSEvent.removeMonitor(eventsMonitor)
   }
 
   func open(height: CGFloat, at popupPosition: PopupPosition = Defaults[.popupPosition]) {
