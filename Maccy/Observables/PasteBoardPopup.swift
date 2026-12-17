@@ -13,6 +13,8 @@ import Observation
 
 @Observable
 class PasteBoardPopup {
+  // Set once the user resizes the panel by hand; disables content auto-fit.
+  static let userResizedDefaultsKey = "pasteBoardUserResized"
   static let minimumHeight: CGFloat = 150
   static let maximumHeight: CGFloat = 500
   static let fixedHeaderHeight: CGFloat = 38
@@ -140,6 +142,9 @@ class PasteBoardPopup {
 
   @MainActor
   func resizeForContentHeight() {
+    // A manually chosen size wins over content auto-fit.
+    guard !UserDefaults.standard.bool(forKey: Self.userResizedDefaultsKey) else { return }
+
     let targetHeight = min(
       Self.maximumHeight,
       max(Self.minimumHeight, Self.fixedHeaderHeight + Self.separatorHeight + contentHeight)

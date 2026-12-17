@@ -13,9 +13,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
   private var pasteBoardPanelSize: NSSize {
     NSSize(width: pasteBoardPanelWidth, height: PasteBoardPopup.minimumHeight)
   }
-  private var pasteBoardPanelMaxSize: NSSize {
-    NSSize(width: pasteBoardPanelWidth, height: PasteBoardPopup.maximumHeight)
-  }
   private var defaultPasteBoardContentRect: NSRect {
     NSRect(origin: .zero, size: pasteBoardPanelSize)
   }
@@ -29,11 +26,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
       return nil
     }
 
-    contentRect.size.width = pasteBoardPanelWidth
-    contentRect.size.height = min(
-      PasteBoardPopup.maximumHeight,
-      max(PasteBoardPopup.minimumHeight, contentRect.height)
-    )
+    contentRect.size.width = max(pasteBoardPanelWidth, contentRect.width)
+    contentRect.size.height = max(PasteBoardPopup.minimumHeight, contentRect.height)
     return contentRect
   }
 
@@ -173,7 +167,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     pasteBoardPanel.showsCloseButton = true
     pasteBoardPanel.level = .statusBar
     pasteBoardPanel.minSize = pasteBoardPanelSize
-    pasteBoardPanel.maxSize = pasteBoardPanelMaxSize
+    pasteBoardPanel.persistsSizeToDefaults = false
+    pasteBoardPanel.onUserResize = {
+      // Once the user picks a size, stop auto-fitting the panel to its content.
+      UserDefaults.standard.set(true, forKey: PasteBoardPopup.userResizedDefaultsKey)
+    }
     Defaults[.windowSize] = windowSize
   }
 

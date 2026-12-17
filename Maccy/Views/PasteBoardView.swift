@@ -18,7 +18,7 @@ struct PasteBoardView: View {
       }
     }
     .environment(pasteBoardPopup)
-    .frame(minHeight: PasteBoardPopup.minimumHeight, maxHeight: PasteBoardPopup.maximumHeight)
+    .frame(minHeight: PasteBoardPopup.minimumHeight, maxHeight: .infinity)
   }
 
   private var header: some View {
@@ -68,7 +68,7 @@ struct PasteBoardView: View {
         }
         .readHeight(pasteBoardPopup, into: \.contentHeight)
       }
-      .frame(maxHeight: PasteBoardPopup.maximumHeight - PasteBoardPopup.fixedHeaderHeight)
+      .frame(maxHeight: .infinity)
       .onChange(of: pasteBoardPopup.contentHeight) {
         pasteBoardPopup.resizeForContentHeight()
       }

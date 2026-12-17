@@ -6,6 +6,11 @@ import SwiftUI
 class FloatingPanel<Content: View>: NSPanel, NSWindowDelegate {
   var isPresented: Bool = false
   var closesOnResignKey = true
+  // The main popup persists its size and position to Defaults[.windowSize] /
+  // Defaults[.windowPosition]. Secondary panels (paste board) must not write
+  // those shared keys, or resizing them corrupts the main popup geometry.
+  var persistsSizeToDefaults = true
+  var onUserResize: (() -> Void)?
   var showsCloseButton = false {
     didSet {
       updateStandardWindowButtons()
@@ -191,7 +196,7 @@ class FloatingPanel<Content: View>: NSPanel, NSWindowDelegate {
     }
     finalFrameSize.width = max(finalFrameSize.width, minContent + minPreview)
 
-    if !AppState.shared.preview.state.isAnimating {
+    if persistsSizeToDefaults && !AppState.shared.preview.state.isAnimating {
       var size = frame.size
       // Only store the size of the window without the preview
       size.width = AppState.shared.preview.contentWidth
@@ -221,6 +226,7 @@ class FloatingPanel<Content: View>: NSPanel, NSWindowDelegate {
     AppState.shared.preview.startAutoOpen()
     AppState.shared.preview.endResize()
     persistContentRect()
+    onUserResize?()
   }
 
   func windowDidBecomeKey(_ notification: Notification) {
